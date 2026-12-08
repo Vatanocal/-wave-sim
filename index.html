@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wave Mechanics: Wavelength, Frequency & Velocity</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom Range Slider Styling for Presentation Clarity */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--thumb-color, #38bdf8);
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]:not(:disabled)::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--thumb-color, #38bdf8);
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-white">
+
+  <!-- Header & Presentation Controls -->
+  <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 4-3 4-3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+            Wave Physics Simulator
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">
+            Interactive relationship between <span class="text-emerald-400 font-medium">Velocity (v)</span>, <span class="text-amber-400 font-medium">Wavelength (λ)</span> &amp; <span class="text-sky-400 font-medium">Frequency (f)</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Playback & Time Scale Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Play / Pause Button -->
+        <button id="playPauseBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm flex items-center gap-2 transition shadow-md shadow-sky-500/20 cursor-pointer">
+          <span id="playPauseIcon">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+          </span>
+          <span id="playPauseText">Pause</span>
+        </button>
+
+        <!-- Speed Toggle (1x, 0.5x, 0.2x Slow-Mo) -->
+        <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/70">
+          <button data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-700 text-white transition cursor-pointer">1.0x</button>
+          <button data-speed="0.5" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">0.5x</button>
+          <button data-speed="0.2" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">Slow (0.2x)</button>
+        </div>
+
+        <!-- Reset Button -->
+        <button id="resetBtn" title="Reset to default values" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-5">
+
+    <!-- Top Live Formula & Key Metrics Banner -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- Live Equation Box -->
+      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-center shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Fundamental Wave Equation</span>
+          <span id="modeBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Constant Medium (v locked)
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 text-xl sm:text-3xl font-bold font-mono-num my-1">
+          <div class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+            <span class="text-xs block font-sans font-normal text-emerald-300/80">Velocity (v)</span>
+            <span id="eqVelocity">10.0</span> <span class="text-sm sm:text-base">m/s</span>
+          </div>
+          <span class="text-slate-500">=</span>
+          <div class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
+            <span class="text-xs block font-sans font-normal text-amber-300/80">Wavelength (λ)</span>
+            <span id="eqWavelength">2.50</span> <span class="text-sm sm:text-base">m</span>
+          </div>
+          <span class="text-slate-500">×</span>
+          <div class="px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-400">
+            <span class="text-xs block font-sans font-normal text-sky-300/80">Frequency (f)</span>
+            <span id="eqFrequency">4.00</span> <span class="text-sm sm:text-base">Hz</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Derived Metrics & Presentation Insight -->
+      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xl">
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+            <div class="text-xs text-slate-400">Period (<span class="font-mono-num">T = 1/f</span>)</div>
+            <div class="text-lg sm:text-xl font-bold font-mono-num text-purple-400 mt-0.5">
+              <span id="periodVal">0.25</span> <span class="text-xs font-normal text-slate-400">s / cycle</span>
+            </div>
+          </div>
+          <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+            <div class="text-xs text-slate-400">Detector Count</div>
+            <div class="text-lg sm:text-xl font-bold font-mono-num text-rose-400 mt-0.5">
+              <span id="cycleCounter">0.0</span> <span class="text-xs font-normal text-slate-400">waves</span>
+            </div>
+          </div>
+        </div>
+        <p id="physicsInsight" class="text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-800/50 rounded-xl p-2.5 border border-slate-700/50">
+          💡 <strong>Same Medium:</strong> Increasing frequency (<span class="text-sky-400">f</span>) compresses the wavelength (<span class="text-amber-400">λ</span>), while wave speed (<span class="text-emerald-400">v</span>) stays constant.
+        </p>
+      </div>
+    </section>
+
+    <!-- Interactive Wave Canvas Container -->
+    <section class="relative bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+      <!-- Top Overlay Legend & Visual Toggles -->
+      <div class="px-4 py-2.5 bg-slate-950/70 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="flex items-center gap-1.5 text-slate-300">
+            <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Wavelength (λ) Bracket
+          </span>
+          <span class="flex items-center gap-1.5 text-slate-300">
+            <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> Fixed Detector (Counts f)
+          </span>
+          <span class="flex items-center gap-1.5 text-slate-300">
+            <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span> Propagation Speed (v)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-300 select-none">
+            <input type="checkbox" id="toggleAnnotations" checked class="rounded accent-sky-500 w-3.5 h-3.5 cursor-pointer">
+            <span>Show Labels</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-300 select-none">
+            <input type="checkbox" id="toggleParticles" checked class="rounded accent-sky-500 w-3.5 h-3.5 cursor-pointer">
+            <span>Medium Particles</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Responsive Canvas -->
+      <div id="canvasWrapper" class="w-full h-[300px] sm:h-[360px] lg:h-[400px] relative">
+        <canvas id="waveCanvas" class="w-full h-full block"></canvas>
+      </div>
+    </section>
+
+    <!-- Controls & Lock Mode Selector -->
+    <section class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+      <!-- Mode Selector Tabs (Crucial for explaining v = λ * f) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-800">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">1. Choose Variable to Keep Constant (Lock)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Lock one quantity to see how the other two respond automatically.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+          <button data-lock="velocity" class="lock-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition cursor-pointer">
+            Lock Velocity (v)
+          </button>
+          <button data-lock="frequency" class="lock-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white border border-transparent transition cursor-pointer">
+            Lock Frequency (f)
+          </button>
+          <button data-lock="wavelength" class="lock-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white border border-transparent transition cursor-pointer">
+            Lock Wavelength (λ)
+          </button>
+        </div>
+      </div>
+
+      <!-- Three Main Sliders Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- Velocity Control -->
+        <div id="cardVelocity" class="p-4 rounded-xl bg-slate-950/70 border-2 border-emerald-500/40 transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <label for="sliderVelocity" class="font-bold text-emerald-400 flex items-center gap-1.5">
+              Wave Velocity (v)
+              <span id="lockIconVelocity" class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md">🔒 Locked</span>
+            </label>
+            <div class="flex items-center gap-1 font-mono-num text-base font-bold text-white">
+              <span id="valVelocity">10.0</span>
+              <span class="text-xs text-slate-400">m/s</span>
+            </div>
+          </div>
+          <input id="sliderVelocity" type="range" min="2" max="24" step="0.5" value="10" disabled style="--thumb-color: #34d399;" class="w-full my-2">
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono-num">
+            <span>2.0 m/s</span>
+            <span>Medium Property</span>
+            <span>24.0 m/s</span>
+          </div>
+          <!-- Medium Presets -->
+          <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap gap-1.5">
+            <span class="text-[11px] text-slate-400 w-full mb-0.5">Quick Medium Presets:</span>
+            <button data-preset-v="4" class="preset-btn text-[11px] px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">Deep Water (4 m/s)</button>
+            <button data-preset-v="10" class="preset-btn text-[11px] px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">Tight String (10 m/s)</button>
+            <button data-preset-v="20" class="preset-btn text-[11px] px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">Dense Rod (20 m/s)</button>
+          </div>
+        </div>
+
+        <!-- Wavelength Control -->
+        <div id="cardWavelength" class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <label for="sliderWavelength" class="font-bold text-amber-400 flex items-center gap-1.5">
+              Wavelength (λ)
+              <span id="lockIconWavelength" class="hidden text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md">🔒 Locked</span>
+            </label>
+            <div class="flex items-center gap-1 font-mono-num text-base font-bold text-white">
+              <span id="valWavelength">2.50</span>
+              <span class="text-xs text-slate-400">m</span>
+            </div>
+          </div>
+          <input id="sliderWavelength" type="range" min="0.5" max="8" step="0.05" value="2.5" style="--thumb-color: #fbbf24;" class="w-full my-2">
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono-num">
+            <span>0.50 m</span>
+            <span>Crest to Crest</span>
+            <span>8.00 m</span>
+          </div>
+          <p class="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400">
+            Spatial length of one complete wave cycle. Shorter λ means tightly packed waves.
+          </p>
+        </div>
+
+        <!-- Frequency Control -->
+        <div id="cardFrequency" class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <label for="sliderFrequency" class="font-bold text-sky-400 flex items-center gap-1.5">
+              Frequency (f)
+              <span id="lockIconFrequency" class="hidden text-xs bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-md">🔒 Locked</span>
+            </label>
+            <div class="flex items-center gap-1 font-mono-num text-base font-bold text-white">
+              <span id="valFrequency">4.00</span>
+              <span class="text-xs text-slate-400">Hz</span>
+            </div>
+          </div>
+          <input id="sliderFrequency" type="range" min="0.5" max="8" step="0.05" value="4.0" style="--thumb-color: #38bdf8;" class="w-full my-2">
+          <div class="flex justify-between text-[11px] text-slate-500 font-mono-num">
+            <span>0.50 Hz</span>
+            <span>Cycles / Second</span>
+            <span>8.00 Hz</span>
+          </div>
+          <p class="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400">
+            Number of waves passing the red detector line every second (<span class="font-mono-num">1 Hz = 1/s</span>).
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Optional Amplitude & Scale Footer inside Controls -->
+      <div class="mt-5 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <label for="sliderAmplitude" class="text-xs font-semibold text-slate-400 whitespace-nowrap">
+            Amplitude (A): <span id="valAmplitude" class="text-slate-200 font-mono-num">1.0 m</span>
+          </label>
+          <input id="sliderAmplitude" type="range" min="0.3" max="1.6" step="0.1" value="1.0" style="--thumb-color: #94a3b8;" class="w-36 sm:w-44">
+        </div>
+        <div class="text-xs text-slate-400">
+          Horizontal Ruler Scale: <span class="text-slate-200 font-semibold">1 Grid Square = 0.5 meters</span> (Total View = 12 meters)
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * Wave Physics Simulation
+     * Models y(x, t) = A * sin(k*x - omega*t)
+     * where k = 2*pi / lambda and omega = 2*pi * f, with v = lambda * f
+     */
+    (function () {
+      // Simulation State
+      const state = {
+        velocity: 10.0,     // m/s (v)
+        wavelength: 2.5,    // m   (λ)
+        frequency: 4.0,     // Hz  (f)
+        amplitude: 1.0,     // m   (A - visual height)
+        lockMode: 'velocity', // 'velocity' | 'frequency' | 'wavelength'
+        isPlaying: true,
+        timeScale: 1.0,
+        simTime: 0,         // accumulated simulation seconds
+        showAnnotations: true,
+        showParticles: true,
+        viewMeters: 12.0    // Total horizontal meters visible across the canvas
+      };
+
+      // Bounds for sliders
+      const LIMITS = {
+        velocity: { min: 2.0, max: 24.0 },
+        wavelength: { min: 0.5, max: 8.0 },
+        frequency: { min: 0.5, max: 8.0 }
+      };
+
+      // DOM Elements
+      const canvas = document.getElementById('waveCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+
+      const eqVelocity = document.getElementById('eqVelocity');
+      const eqWavelength = document.getElementById('eqWavelength');
+      const eqFrequency = document.getElementById('eqFrequency');
+      const periodVal = document.getElementById('periodVal');
+      const cycleCounter = document.getElementById('cycleCounter');
+      const physicsInsight = document.getElementById('physicsInsight');
+      const modeBadge = document.getElementById('modeBadge');
+
+      const sliderVelocity = document.getElementById('sliderVelocity');
+      const sliderWavelength = document.getElementById('sliderWavelength');
+      const sliderFrequency = document.getElementById('sliderFrequency');
+      const sliderAmplitude = document.getElementById('sliderAmplitude');
+
+      const valVelocity = document.getElementById('valVelocity');
+      const valWavelength = document.getElementById('valWavelength');
+      const valFrequency = document.getElementById('valFrequency');
+      const valAmplitude = document.getElementById('valAmplitude');
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playPauseText = document.getElementById('playPauseText');
+      const playPauseIcon = document.getElementById('playPauseIcon');
+      const resetBtn = document.getElementById('resetBtn');
+
+      // Resize Canvas cleanly for Retina/HiDPI displays
+      let width = 0;
+      let height = 0;
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        width = rect.width;
+        height = rect.height;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Clamp utility
+      function clamp(val, min, max) {
+        return Math.min(Math.max(val, min), max);
+      }
+
+      // Synchronize physics variables when one slider moves
+      function updatePhysicsFrom(source) {
+        if (state.lockMode === 'velocity') {
+          // v is locked: v = λ * f
+          if (source === 'frequency') {
+            let newLambda = state.velocity / state.frequency;
+            if (newLambda < LIMITS.wavelength.min) {
+              newLambda = LIMITS.wavelength.min;
+              state.frequency = state.velocity / newLambda;
+            } else if (newLambda > LIMITS.wavelength.max) {
+              newLambda = LIMITS.wavelength.max;
+              state.frequency = state.velocity / newLambda;
+            }
+            state.wavelength = newLambda;
+          } else if (source === 'wavelength') {
+            let newFreq = state.velocity / state.wavelength;
+            if (newFreq < LIMITS.frequency.min) {
+              newFreq = LIMITS.frequency.min;
+              state.wavelength = state.velocity / newFreq;
+            } else if (newFreq > LIMITS.frequency.max) {
+              newFreq = LIMITS.frequency.max;
+              state.wavelength = state.velocity / newFreq;
+            }
+            state.frequency = newFreq;
+          } else if (source === 'preset') {
+            // Keep frequency steady if possible, adjust wavelength
+            let newLambda = clamp(state.velocity / state.frequency, LIMITS.wavelength.min, LIMITS.wavelength.max);
+            state.wavelength = newLambda;
+            state.frequency = state.velocity / state.wavelength;
+          }
+        } else if (state.lockMode === 'frequency') {
+          // f is locked: v = λ * f
+          if (source === 'velocity') {
+            let newLambda = state.velocity / state.frequency;
+            if (newLambda < LIMITS.wavelength.min) {
+              newLambda = LIMITS.wavelength.min;
+              state.velocity = newLambda * state.frequency;
+            } else if (newLambda > LIMITS.wavelength.max) {
+              newLambda = LIMITS.wavelength.max;
+              state.velocity = newLambda * state.frequency;
+            }
+            state.wavelength = newLambda;
+          } else if (source === 'wavelength') {
+            let newVel = state.wavelength * state.frequency;
+            if (newVel < LIMITS.velocity.min) {
+              newVel = LIMITS.velocity.min;
+              state.wavelength = newVel / state.frequency;
+            } else if (newVel > LIMITS.velocity.max) {
+              newVel = LIMITS.velocity.max;
+              state.wavelength = newVel / state.frequency;
+            }
+            state.velocity = newVel;
+          }
+        } else if (state.lockMode === 'wavelength') {
+          // λ is locked: v = λ * f
+          if (source === 'frequency') {
+            let newVel = state.wavelength * state.frequency;
+            if (newVel < LIMITS.velocity.min) {
+              newVel = LIMITS.velocity.min;
+              state.frequency = newVel / state.wavelength;
+            } else if (newVel > LIMITS.velocity.max) {
+              newVel = LIMITS.velocity.max;
+              state.frequency = newVel / state.wavelength;
+            }
+            state.velocity = newVel;
+          } else if (source === 'velocity') {
+            let newFreq = state.velocity / state.wavelength;
+            if (newFreq < LIMITS.frequency.min) {
+              newFreq = LIMITS.frequency.min;
+              state.velocity = newFreq * state.wavelength;
+            } else if (newFreq > LIMITS.frequency.max) {
+              newFreq = LIMITS.frequency.max;
+              state.velocity = newFreq * state.wavelength;
+            }
+            state.frequency = newFreq;
+          }
+        }
+        syncUI();
+      }
+
+      // Update all DOM numbers, sliders, and explanations
+      function syncUI() {
+        // Sliders
+        sliderVelocity.value = state.velocity;
+        sliderWavelength.value = state.wavelength;
+        sliderFrequency.value = state.frequency;
+        sliderAmplitude.value = state.amplitude;
+
+        // Readouts
+        valVelocity.textContent = state.velocity.toFixed(1);
+        valWavelength.textContent = state.wavelength.toFixed(2);
+        valFrequency.textContent = state.frequency.toFixed(2);
+        valAmplitude.textContent = state.amplitude.toFixed(1) + ' m';
+
+        eqVelocity.textContent = state.velocity.toFixed(1);
+        eqWavelength.textContent = state.wavelength.toFixed(2);
+        eqFrequency.textContent = state.frequency.toFixed(2);
+
+        const period = 1 / state.frequency;
+        periodVal.textContent = period.toFixed(2);
+      }
+
+      // Set which variable is locked
+      function setLockMode(mode) {
+        state.lockMode = mode;
+
+        // Enable/Disable sliders
+        sliderVelocity.disabled = (mode === 'velocity');
+        sliderWavelength.disabled = (mode === 'wavelength');
+        sliderFrequency.disabled = (mode === 'frequency');
+
+        // Toggle lock icons & card borders
+        const cards = {
+          velocity: { card: document.getElementById('cardVelocity'), icon: document.getElementById('lockIconVelocity'), color: 'border-emerald-500/40' },
+          wavelength: { card: document.getElementById('cardWavelength'), icon: document.getElementById('lockIconWavelength'), color: 'border-amber-500/40' },
+          frequency: { card: document.getElementById('cardFrequency'), icon: document.getElementById('lockIconFrequency'), color: 'border-sky-500/40' }
+        };
+
+        Object.keys(cards).forEach(key => {
+          const item = cards[key];
+          if (key === mode) {
+            item.icon.classList.remove('hidden');
+            item.card.classList.remove('border', 'border-slate-800');
+            item.card.classList.add('border-2', item.color);
+          } else {
+            item.icon.classList.add('hidden');
+            item.card.classList.remove('border-2', item.color);
+            item.card.classList.add('border', 'border-slate-800');
+          }
+        });
+
+        // Update Lock Buttons Styling
+        document.querySelectorAll('.lock-btn').forEach(btn => {
+          const btnMode = btn.getAttribute('data-lock');
+          btn.className = 'lock-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer ';
+          if (btnMode === mode) {
+            if (mode === 'velocity') btn.className += 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+            if (mode === 'frequency') btn.className += 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+            if (mode === 'wavelength') btn.className += 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+          } else {
+            btn.className += 'text-slate-400 hover:text-white border-transparent';
+          }
+        });
+
+        // Update Insight & Badge
+        if (mode === 'velocity') {
+          modeBadge.textContent = 'Constant Medium (v locked)';
+          modeBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+          physicsInsight.innerHTML = '💡 <strong>Same Medium:</strong> Increasing frequency (<span class="text-sky-400">f</span>) compresses the wavelength (<span class="text-amber-400">λ</span>), while wave speed (<span class="text-emerald-400">v</span>) stays constant.';
+        } else if (mode === 'frequency') {
+          modeBadge.textContent = 'Constant Source (f locked)';
+          modeBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30';
+          physicsInsight.innerHTML = '💡 <strong>Changing Medium:</strong> When a wave enters a faster medium (higher <span class="text-emerald-400">v</span>) at constant frequency (<span class="text-sky-400">f</span>), its wavelength (<span class="text-amber-400">λ</span>) stretches out.';
+        } else if (mode === 'wavelength') {
+          modeBadge.textContent = 'Fixed Geometry (λ locked)';
+          modeBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
+          physicsInsight.innerHTML = '💡 <strong>Fixed Wavelength:</strong> If wavelength (<span class="text-amber-400">λ</span>) is fixed (e.g. a standing wave on a guitar string), higher frequency (<span class="text-sky-400">f</span>) requires higher wave speed (<span class="text-emerald-400">v</span>).';
+        }
+      }
+
+      // Event Listeners for Controls
+      sliderVelocity.addEventListener('input', (e) => {
+        state.velocity = parseFloat(e.target.value);
+        updatePhysicsFrom('velocity');
+      });
+
+      sliderWavelength.addEventListener('input', (e) => {
+        state.wavelength = parseFloat(e.target.value);
+        updatePhysicsFrom('wavelength');
+      });
+
+      sliderFrequency.addEventListener('input', (e) => {
+        state.frequency = parseFloat(e.target.value);
+        updatePhysicsFrom('frequency');
+      });
+
+      sliderAmplitude.addEventListener('input', (e) => {
+        state.amplitude = parseFloat(e.target.value);
+        syncUI();
+      });
+
+      // Lock mode buttons
+      document.querySelectorAll('.lock-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setLockMode(btn.getAttribute('data-lock'));
+        });
+      });
+
+      // Medium presets
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const presetV = parseFloat(btn.getAttribute('data-preset-v'));
+          if (state.lockMode !== 'velocity') {
+            setLockMode('velocity');
+          }
+          state.velocity = presetV;
+          updatePhysicsFrom('preset');
+        });
+      });
+
+      // Play / Pause
+      playPauseBtn.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        if (state.isPlaying) {
+          playPauseText.textContent = 'Pause';
+          playPauseIcon.innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>';
+          playPauseBtn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+          playPauseBtn.classList.add('bg-sky-500', 'hover:bg-sky-400');
+        } else {
+          playPauseText.textContent = 'Play';
+          playPauseIcon.innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>';
+          playPauseBtn.classList.remove('bg-sky-500', 'hover:bg-sky-400');
+          playPauseBtn.classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+        }
+      });
+
+      // Time Scale Speed Buttons
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.timeScale = parseFloat(btn.getAttribute('data-speed'));
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            b.classList.remove('bg-slate-700', 'text-white');
+            b.classList.add('text-slate-400');
+          });
+          btn.classList.add('bg-slate-700', 'text-white');
+          btn.classList.remove('text-slate-400');
+        });
+      });
+
+      // Reset Button
+      resetBtn.addEventListener('click', () => {
+        state.velocity = 10.0;
+        state.wavelength = 2.5;
+        state.frequency = 4.0;
+        state.amplitude = 1.0;
+        state.simTime = 0;
+        setLockMode('velocity');
+        syncUI();
+      });
+
+      // Annotation & Particle Toggles
+      document.getElementById('toggleAnnotations').addEventListener('change', (e) => {
+        state.showAnnotations = e.target.checked;
+      });
+      document.getElementById('toggleParticles').addEventListener('change', (e) => {
+        state.showParticles = e.target.checked;
+      });
+
+      // Helper to draw horizontal dimension arrow
+      function drawDoubleArrow(x1, y, x2, color, labelText) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.2;
+
+        // Main horizontal line
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+
+        // Left arrowhead
+        const head = 7;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x1 + head, y - head * 0.6);
+        ctx.lineTo(x1 + head, y + head * 0.6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right arrowhead
+        ctx.beginPath();
+        ctx.moveTo(x2, y);
+        ctx.lineTo(x2 - head, y - head * 0.6);
+        ctx.lineTo(x2 - head, y + head * 0.6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vertical drop lines from crests
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x1, y + 26);
+        ctx.moveTo(x2, y);
+        ctx.lineTo(x2, y + 26);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Label badge above arrow
+        if (labelText) {
+          ctx.font = '700 13px "JetBrains Mono", monospace';
+          const textMetrics = ctx.measureText(labelText);
+          const padX = 8;
+          const boxW = textMetrics.width + padX * 2;
+          const boxH = 22;
+          const midX = (x1 + x2) / 2;
+
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(midX - boxW / 2, y - boxH - 6, boxW, boxH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(labelText, midX, y - boxH / 2 - 6);
+        }
+        ctx.restore();
+      }
+
+      // Main Render Function
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        const midY = height * 0.54;
+        const pxPerMeterX = width / state.viewMeters;
+        const pxPerMeterY = height * 0.22; // Scale amplitude nicely
+
+        // 1. Draw Scientific Grid (0.5m minor, 1.0m major)
+        const stepMeters = 0.5;
+        for (let m = 0; m <= state.viewMeters; m += stepMeters) {
+          const x = m * pxPerMeterX;
+          const isMajor = Math.abs(m % 1.0) < 0.01;
+          ctx.strokeStyle = isMajor ? 'rgba(148, 163, 184, 0.16)' : 'rgba(148, 163, 184, 0.06)';
+          ctx.lineWidth = isMajor ? 1.2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+
+          // Bottom meter ruler labels
+          if (isMajor && m > 0 && m < state.viewMeters) {
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+            ctx.font = '500 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${m.toFixed(0)}m`, x, height - 10);
+          }
+        }
+
+        // Horizontal grid lines
+        const hGridStep = pxPerMeterY * 0.5;
+        for (let offset = hGridStep; offset < height / 2; offset += hGridStep) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, midY - offset);
+          ctx.lineTo(width, midY - offset);
+          ctx.moveTo(0, midY + offset);
+          ctx.lineTo(width, midY + offset);
+          ctx.stroke();
+        }
+
+        // Equilibrium Axis (y = 0)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(width, midY);
+        ctx.stroke();
+
+        // Wave angular parameters: y(x, t) = A * sin(k*x - omega*t)
+        const k = (2 * Math.PI) / state.wavelength;
+        const omega = 2 * Math.PI * state.frequency;
+        const phase = omega * state.simTime;
+
+        // 2. Draw Sine Wave Curve with Subtle Glow
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.5;
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.45)';
+        ctx.shadowBlur = 12;
+
+        ctx.beginPath();
+        for (let px = 0; px <= width; px += 2) {
+          const xMeters = px / pxPerMeterX;
+          const yMeters = state.amplitude * Math.sin(k * xMeters - phase);
+          const py = midY - yMeters * pxPerMeterY;
+          if (px === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Medium Particles (Show transverse oscillation without horizontal travel!)
+        if (state.showParticles) {
+          const particleSpacingMeters = 0.25;
+          for (let xm = 0.25; xm < state.viewMeters; xm += particleSpacingMeters) {
+            const px = xm * pxPerMeterX;
+            const ym = state.amplitude * Math.sin(k * xm - phase);
+            const py = midY - ym * pxPerMeterY;
+
+            // Highlight every 4th particle so vertical-only motion is super obvious
+            const isHighlighted = Math.abs((xm * 4) % 4) < 0.01;
+            ctx.beginPath();
+            ctx.arc(px, py, isHighlighted ? 4.5 : 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = isHighlighted ? '#f8fafc' : 'rgba(186, 230, 253, 0.55)';
+            ctx.fill();
+          }
+        }
+
+        // 4. Fixed Reference Detector Line (Demonstrates Frequency f)
+        const detectorMeters = 2.0;
+        const detectorX = detectorMeters * pxPerMeterX;
+        const detectorY_meters = state.amplitude * Math.sin(k * detectorMeters - phase);
+        const detectorY = midY - detectorY_meters * pxPerMeterY;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(detectorX, 24);
+        ctx.lineTo(detectorX, height - 24);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Detector oscillating bead
+        ctx.beginPath();
+        ctx.arc(detectorX, detectorY, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+
+        if (state.showAnnotations) {
+          ctx.fillStyle = '#fda4af';
+          ctx.font = '600 12px "Inter", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`Detector (${state.frequency.toFixed(2)} Hz)`, detectorX + 10, 38);
+        }
+        ctx.restore();
+
+        // 5. Visual Annotations: Wavelength (λ) & Velocity Vector (v)
+        if (state.showAnnotations) {
+          // Find two consecutive wave crests inside visible area
+          // Crest condition: k * x - phase = pi/2 + 2*pi*n  => x = (phase + pi/2 + 2*pi*n) / k
+          const baseCrest = (phase + Math.PI / 2) / k;
+          let crest1 = baseCrest - Math.floor(baseCrest / state.wavelength) * state.wavelength;
+          // Ensure crest1 is comfortably on-screen (e.g., >= 2.2m) so bracket is clearly visible
+          while (crest1 < 2.2) {
+            crest1 += state.wavelength;
+          }
+          let crest2 = crest1 + state.wavelength;
+
+          // If crest2 goes off right edge, shift one wavelength left
+          if (crest2 > state.viewMeters - 0.3 && crest1 - state.wavelength >= 0.3) {
+            crest2 = crest1;
+            crest1 = crest1 - state.wavelength;
+          }
+
+          if (crest2 <= state.viewMeters + 0.5) {
+            const x1 = crest1 * pxPerMeterX;
+            const x2 = crest2 * pxPerMeterX;
+            const crestTopY = midY - state.amplitude * pxPerMeterY;
+            const bracketY = Math.max(54, crestTopY - 26);
+
+            // Crest dots
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(x1, crestTopY, 5, 0, Math.PI * 2);
+            ctx.arc(x2, crestTopY, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawDoubleArrow(x1, bracketY, x2, '#fbbf24', `λ = ${state.wavelength.toFixed(2)} m`);
+          }
+
+          // Velocity Propagation Indicator (Top Right)
+          const velBoxW = 185;
+          const velBoxH = 38;
+          const velX = width - velBoxW - 18;
+          const velY = 18;
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(velX, velY, velBoxW, velY + velBoxH - 18, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#34d399';
+          ctx.font = '700 13px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`v = ${state.velocity.toFixed(1)} m/s →`, velX + 14, velY + velBoxH / 2);
+          ctx.restore();
+        }
+      }
+
+      // Animation Loop using requestAnimationFrame
+      let lastTimestamp = null;
+      function animate(timestamp) {
+        if (lastTimestamp === null) lastTimestamp = timestamp;
+        const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05); // cap dt to avoid jumps on tab switch
+        lastTimestamp = timestamp;
+
+        if (state.isPlaying) {
+          state.simTime += dt * state.timeScale;
+          // Update cumulative waves passed at detector: N = f * t
+          const wavesPassed = state.frequency * state.simTime;
+          cycleCounter.textContent = wavesPassed.toFixed(1);
+        }
+
+        draw();
+        requestAnimationFrame(animate);
+      }
+
+      // Initialize UI and start loop
+      setLockMode('velocity');
+      syncUI();
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
